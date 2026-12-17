@@ -708,7 +708,7 @@ body { font-family: var(--serif); }
 #mend.whole .piece { filter: drop-shadow(0 0 18px rgba(255,200,120,.65)); transition: filter .6s ease; }
 
 /* ---- the hunt clock in the escape ---- */
-#huntClock { position: absolute; right: 30px; top: 78px; z-index: 27; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; animation: fadeIn .4s ease; }
+#huntClock { position: absolute; right: 30px; top: 78px; z-index: 46; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; animation: fadeIn .4s ease; }
 #huntClock span { font-family: var(--display); font-size: 15px; letter-spacing: .08em; color: var(--text-dim); text-transform: uppercase; }
 #huntClock .arc { transition: stroke-dasharray .12s linear, stroke .3s; }
 #huntClock.late .arc { stroke: #e0502a; }
@@ -953,7 +953,7 @@ body { font-family: var(--serif); }
 @keyframes gwBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
 @keyframes gwWing { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(0.7deg); } }
 /* night falls between the desert and the camp */
-#nightFall { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none; background: linear-gradient(180deg, rgba(10,12,34,.0), rgba(10,12,34,.96) 40%); animation: nfIn 1.6s ease both; }
+#nightFall { position: absolute; inset: 0; z-index: 75; display: grid; place-items: center; pointer-events: none; background: linear-gradient(180deg, rgba(10,12,34,.0), rgba(10,12,34,.96) 40%); animation: nfIn 1.6s ease both; }
 #nightFall span { font-family: var(--display); font-size: 44px; letter-spacing: 6px; color: #e8dcc0; opacity: 0; animation: nfText 2.2s .5s ease both; }
 #nightFall.out { opacity: 0; transition: opacity 1.1s ease; }
 @keyframes nfIn { from { opacity: 0; } to { opacity: 1; } }
@@ -3623,6 +3623,64 @@ const SCRIPT = [
 "id": "narr-gnqq39",
 "who": "",
 "text": "Aang doesn't answer. A tear runs down his cheek."
+},
+{
+"id": "narr-16lgzzo",
+"who": "",
+"text": "Behind Sokka, a huge dark shape rises out of the doorway, taller than anyone in the room."
+},
+{
+"id": "narr-1vo64yn",
+"who": "",
+"text": "You drop the page into the fire. It curls, blackens and falls apart until nothing is left but ash."
+},
+{
+"id": "sokka-7mh3lf",
+"who": "Sokka",
+"text": "Hey! What did you do that for?",
+"tone": "angry"
+},
+{
+"id": "sokka-8n5sms",
+"who": "Sokka",
+"text": "It doesn't matter. I read that page so many times that I know it by heart: the Year of the Kiln, the third month of summer, when the sun is at its height.",
+"tone": "quiet"
+},
+{
+"id": "toph-1aywywg",
+"who": "Toph",
+"text": "Burning the page doesn't change much. Sokka still remembers the date, and so do the rest of us."
+},
+{
+"id": "aang-kf3f2d",
+"who": "Aang",
+"text": "I understand why you did it. I just don't think it's going to stop him.",
+"tone": "sad"
+},
+{
+"id": "aang-o09uqs",
+"who": "Aang",
+"text": "I promised Wan Shi Tong we wouldn't use his library to hurt anyone. Returning the page keeps that promise."
+},
+{
+"id": "narr-2lawo",
+"who": "",
+"text": "The rings lock with a heavy clunk, and the dome above begins to change."
+},
+{
+"id": "narr-vc833s",
+"who": "",
+"text": "On the dome, the moon slides in front of the sun and stops with only a bite taken out of it. The sky dims a little, but it never goes dark."
+},
+{
+"id": "zei-14k9mn8",
+"who": "Zei",
+"text": "That is a real record: a partial eclipse. But the moon never covered the whole sun."
+},
+{
+"id": "katara-dcrpus",
+"who": "Katara",
+"text": "So we're close, but something about this date is still wrong."
 }
 ]
 }
@@ -3659,7 +3717,7 @@ const Sound = (() => {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; return; }
     // everything passes through a warm low-pass (no piercing highs) and a gentle limiter (no sudden loud peaks)
-    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 11000; warm.Q.value = 0.5;
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 8500; warm.Q.value = 0.5;
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -20; lim.knee.value = 12; lim.ratio.value = 4; lim.attack.value = 0.01; lim.release.value = 0.3;
     master = ctx.createGain(); master.gain.value = muted ? 0 : MASTER; master.connect(warm); warm.connect(lim); lim.connect(ctx.destination);
     ambBus = ctx.createGain(); ambBus.gain.value = 0.6; ambBus.connect(master);
@@ -3771,6 +3829,10 @@ const Sound = (() => {
   function grains({ n = 20, over = 1, freq = 1200, q = 1, gain = 0.02, type = 'bandpass', delay = 0, rev = 0.2, len = 0.015 }) {
     for (let i = 0; i < n; i++) hiss({ dur: len + Math.random() * len, type, freq: freq * (0.7 + Math.random() * 0.6), q, gain: gain * (0.4 + Math.random() * 0.8), attack: 0.001, rev, delay: delay + Math.random() * over });
   }
+  // soft bursts: like grains, but each one fades in over a few milliseconds, so nothing snaps or clicks
+  function puffs({ n = 6, over = 1, freq = 1000, gain = 0.03, type = 'lowpass', q = 0.7, len = 0.04, rev = 0.2, delay = 0 }) {
+    for (let i = 0; i < n; i++) hiss({ dur: len + Math.random() * len, type, freq: freq * (0.75 + Math.random() * 0.5), q, gain: gain * (0.5 + Math.random() * 0.6), attack: 0.005, rev, delay: delay + Math.random() * over });
+  }
   // a wooden creak: a resonant band of noise that stutters (stick and slip)
   function creakOnce({ dur = 0.9, freq = 420, gain = 0.05, delay = 0 }) {
     if (!ctx) return;
@@ -3821,7 +3883,7 @@ const Sound = (() => {
     // gears: small metal teeth clicking past each other
     // a ratchet: a run of small metal teeth clicking past a catch, then the ring seats with a thunk
     gear() { [0, 0.035, 0.07, 0.1, 0.13].forEach((d, i) => metal({ freq: 2000 + (i % 2) * 220, gain: 0.009, dur: 0.06, delay: d, rev: 0.2, ratios: [1, 2.4], amps: [1, 0.35] })); knock({ freq: 150, gain: 0.05, delay: 0.17, rev: 0.35 }); metal({ freq: 760, gain: 0.008, dur: 0.3, delay: 0.17, rev: 0.3 }); },
-    tick(soft) { hiss({ dur: 0.012, type: 'highpass', freq: 2200, gain: soft ? 0.01 : 0.02, attack: 0.001, rev: 0.2 }); },
+    tick(soft) { hiss({ dur: 0.05, type: 'lowpass', freq: 1400, gain: soft ? 0.006 : 0.01, attack: 0.006, rev: 0.15 }); },
     bell() { bellStrike({ freq: 660, gain: 0.05, dur: 3.2 }); },
     deepBell() { bellStrike({ freq: 196, gain: 0.09, dur: 6 }); },
     chime() { metal({ freq: 1320, gain: 0.02, dur: 1.4, rev: 0.5 }); },
@@ -3838,11 +3900,11 @@ const Sound = (() => {
     // a wrong answer: a dull, flat knock on wood, twice
     wrong() { knock({ freq: 150, gain: 0.08 }); knock({ freq: 130, gain: 0.07, delay: 0.18 }); },
     paw() { hiss({ dur: 0.04, type: 'lowpass', freq: 700, gain: 0.025, rev: 0.3 }); },
-    chitter() { for (let i = 0; i < 5; i++) tone({ freq: 1100 + Math.random() * 500, glideTo: 900, dur: 0.05, gain: 0.024, rev: 0.3, delay: i * 0.07 }); },
+    chitter() { for (let i = 0; i < 4; i++) tone({ freq: 900 + Math.random() * 300, glideTo: 760, dur: 0.07, gain: 0.014, attack: 0.012, rev: 0.3, delay: i * 0.09 }); },
     // puzzle solved: a mechanism unlocks and a small bell rings
     solve() { this.clunk(); bellStrike({ freq: 880, gain: 0.035, dur: 2.6, delay: 0.25 }); },
     // new notebook entry: a pencil scratch
-    note() { grains({ n: 7, over: 0.35, freq: 3000, q: 2, gain: 0.22, len: 0.03, rev: 0.05 }); },
+    note() { puffs({ n: 5, over: 0.3, type: 'bandpass', freq: 1500, q: 1.2, gain: 0.05, len: 0.04, rev: 0.05 }); },
     vanish() { this.sandBurst(); },
     lockdown() { this.thud(); this.rumble(); this.sandBurst(); },
     choice() { bellStrike({ freq: 330, gain: 0.04, dur: 4 }); },
@@ -3855,19 +3917,19 @@ const Sound = (() => {
     endBurn() { this.crackle(14); this.whoosh(); },
     endKeeper() { this.owl(); bellStrike({ freq: 220, gain: 0.05, dur: 5, delay: 1.2 }); },
     // ---- interface and world details ----
-    tap() { hiss({ dur: 0.015, type: 'bandpass', freq: 1800, q: 1, gain: 0.015, attack: 0.001, rev: 0.05 }); },
+    tap() { hiss({ dur: 0.05, type: 'lowpass', freq: 900, gain: 0.012, attack: 0.005, rev: 0.05 }); },
     hover() {},
-    blip() { this.tap(); },
+    blip() {},
     bookOpen() { hiss({ dur: 0.12, type: 'lowpass', freq: 400, gain: 0.08, rev: 0.3 }); this.page(); },
     bookClose() { knock({ freq: 120, gain: 0.08, rev: 0.4 }); },
     swish() { hiss({ dur: 0.25, type: 'bandpass', freq: 900, q: 0.7, gain: 0.08, attack: 0.08, rev: 0.2, sweepTo: 1600 }); },
     flap(n = 3) { for (let i = 0; i < n; i++) hiss({ dur: 0.4, type: 'lowpass', freq: 320, gain: 0.26, attack: 0.06, rev: 0.7, sweepTo: 100, delay: i * 0.55 }); },
     scrape() { hiss({ dur: 0.6, type: 'bandpass', freq: 900, q: 1.5, gain: 0.1, attack: 0.04, rev: 0.6, sweepTo: 600 }); grains({ n: 10, over: 0.55, freq: 1600, gain: 0.03 }); },
     creak() { creakOnce({}); },
-    crackle(n = 8) { grains({ n, over: 1.2, freq: 2200, q: 0.8, gain: 0.25, len: 0.008, rev: 0.15 }); },
+    crackle(n = 8) { puffs({ n, over: 1.4, freq: 1300, gain: 0.05, len: 0.035, rev: 0.25 }); },
     sparkle() { metal({ freq: 1760, gain: 0.012, dur: 1.2, rev: 0.6 }); metal({ freq: 2093, gain: 0.009, dur: 1.0, rev: 0.6, delay: 0.12 }); },
-    tear() { grains({ n: 14, over: 0.35, freq: 1700, q: 1.2, gain: 0.2, len: 0.02, rev: 0.1 }); },
-    scribble(n = 6) { grains({ n: n * 2, over: n * 0.1, freq: 3000, q: 2, gain: 0.22, len: 0.03, rev: 0.05 }); },
+    tear() { puffs({ n: 14, over: 0.35, type: 'bandpass', freq: 1500, q: 1.1, gain: 0.09, len: 0.03, rev: 0.1 }); hiss({ dur: 0.35, type: 'bandpass', freq: 1200, q: 0.8, gain: 0.03, attack: 0.04, rev: 0.1 }); },
+    scribble(n = 6) { puffs({ n: n * 2, over: n * 0.1, type: 'bandpass', freq: 1700, q: 1.3, gain: 0.07, len: 0.04, rev: 0.05 }); },
     pour() { hiss({ dur: 1.6, type: 'lowpass', freq: 700, gain: 0.09, attack: 0.2, rev: 0.4, sweepTo: 350 }); grains({ n: 30, over: 1.4, freq: 2400, gain: 0.005 }); },
     swell() { hiss({ dur: 5, type: 'lowpass', freq: 160, gain: 0.11, attack: 1.6, rev: 0.9 }); },
     patter(n = 8) { for (let i = 0; i < n; i++) hiss({ dur: 0.03, type: 'lowpass', freq: 900, gain: 0.03, rev: 0.3, delay: i * 0.12 }); },
@@ -3883,17 +3945,17 @@ const Sound = (() => {
   const R = (name, fn) => { fx[name] = function (...a) { if (!fn.apply(this, a)) synth[name].apply(fx, a); }; };
   R('step', () => play('step', { gain: 0.2, rev: 0.25 }) && play('step', { gain: 0.18, rev: 0.25, delay: 0.34 }));
   R('steps', (n = 4) => { let ok = true, d = 0; for (let i = 0; i < n; i++) { ok = play('step', { gain: 0.17, rev: 0.25, delay: d }) && ok; d += 0.32 + Math.random() * 0.06; } return ok; });
-  R('page', () => play('page', { gain: 0.36, rev: 0.12 }));
-  R('cardIn', () => play('page', { gain: 0.26, rev: 0.12 }));
-  R('bookOpen', () => play('bookOpen', { gain: 0.4, rev: 0.1 }));
+  R('page', () => play('page', { gain: 0.34, lp: 2800, rev: 0.12 }));
+  R('cardIn', () => play('cloth', { gain: 0.09, rate: 1.2, lp: 2600, rev: 0.12 }));
+  R('bookOpen', () => play('bookOpen', { gain: 0.36, lp: 4500, rev: 0.1 }));
   R('bookClose', () => play('bookClose', { gain: 0.23, rev: 0.12 }));
-  R('pickup', () => play('leather', { gain: 0.32, rev: 0.1 }));
+  R('pickup', () => play('leather', { gain: 0.3, lp: 3000, rev: 0.1 }));
   R('drop', () => play('place', { gain: 0.2, rev: 0.15 }));
   R('stone', () => { grind({ dur: 1.3, freq: 260, gain: 0.04 }); return play('stone', { gain: 0.15, rate: 0.8, delay: 1.15, rev: 0.5 }); });
   R('thud', () => play('soft', { gain: 0.23, rate: 0.85, rev: 0.3 }));
-  R('clunk', () => play('metalHeavy', { gain: 0.36, rate: 0.8, rev: 0.35 }) && play('metalLatch', { gain: 0.22, delay: 0.05, rev: 0.2 }));
-  R('gear', () => play('metalClick', { gain: 0.25, rev: 0.12, vary: 0.08 }));
-  R('tick', (soft) => play('tick', { gain: soft ? 0.16 : 0.28, rev: 0.05 }));
+  R('clunk', () => play('metalHeavy', { gain: 0.36, rate: 0.8, rev: 0.35 }) && play('metalLatch', { gain: 0.16, delay: 0.05, rev: 0.2, lp: 3000 }));
+  R('gear', () => play('place', { gain: 0.16, rate: 1.2, lp: 2400, rev: 0.12, vary: 0.08 }));
+  R('tick', (soft) => play('page', { gain: soft ? 0.08 : 0.12, rate: 1.1, lp: 1800, rev: 0.05 }));
   R('bell', () => play('bell', { gain: 0.34, rev: 0.6 }));
   R('deepBell', () => play('bell', { gain: 0.32, rate: 0.5, rev: 0.9 }));
   R('chime', () => play('bell', { gain: 0.22, rate: 1.5, rev: 0.6 }));
@@ -3907,9 +3969,10 @@ const Sound = (() => {
   R('shutter', () => play('doorClose', { gain: 0.15, rate: 0.7, rev: 0.5 }));
   R('paw', () => play('paw', { gain: 0.12, rate: 1.3, rev: 0.15 }));
   R('patter', (n = 8) => { let ok = true; for (let i = 0; i < n; i++) ok = play('paw', { gain: 0.07, rate: 1.4, delay: i * 0.12, rev: 0.15 }) && ok; return ok; });
-  R('sparkle', () => play('glass', { gain: 0.2, rate: 1.4, rev: 0.7 }) && play('glass', { gain: 0.13, rate: 1.7, delay: 0.12, rev: 0.7 }));
-  R('tap', () => play('click', { gain: 0.24, rev: 0.02 }));
-  R('blip', () => play('click', { gain: 0.24, rev: 0.02 }));
+  R('sparkle', () => play('glass', { gain: 0.15, rate: 1.0, lp: 5000, rev: 0.7 }) && play('glass', { gain: 0.09, rate: 1.25, lp: 5000, delay: 0.12, rev: 0.7 }));
+  let lastTap = 0;
+  R('tap', () => { const t = performance.now(); if (t - lastTap < 140) return true; lastTap = t; return play('wood', { gain: 0.07, rate: 1.5, lp: 1400, rev: 0.05, vary: 0.05 }); });
+  R('blip', () => true);   // no sound on every line of dialogue
   R('heartbeat', () => play('softMed', { gain: 0.17, rate: 0.6, rev: 0.2 }) && play('softMed', { gain: 0.12, rate: 0.55, delay: 0.26, rev: 0.2 }));
   R('endWar', () => { let ok = true; for (let i = 0; i < 5; i++) ok = play('woodHeavy', { gain: 0.2, rate: 0.55, delay: i * 0.6, rev: 0.7 }) && ok; return ok; });
   R('voice', () => play('cloth', { gain: 0.15, rate: 0.6, rev: 0.7, lp: 2000 }));
@@ -3941,17 +4004,17 @@ const Sound = (() => {
     chasm(g, n, t) { wind(0.022, g, n, 0.05, 220); every(t, 9000, 0.3, drip); every(t, 24000, 0.2, () => fx.owl()); },
     hall(g, n, t) { every(t, 12000, 0.35, () => far('page', 0.08)); every(t, 19000, 0.3, () => far('creak', 0.025, 0.8)); every(t, 27000, 0.25, () => far('step', 0.05)); },
     archive(g, n, t) { every(t, 15000, 0.35, () => far('creak', 0.025, 0.7)); every(t, 21000, 0.25, () => far('page', 0.04)); },
-    planet(g, n, t) { every(t, 9000, 0.35, () => far('metalClick', 0.05, 0.7)); },
+    planet(g, n, t) { every(t, 9000, 0.35, () => far('wood', 0.04, 0.6)); },
     hush() {},
     lockdown(g, n, t) { sandFall(0.04, g, n); every(t, 6000, 0.45, () => grains({ n: 16, over: 1.5, freq: 2200, gain: 0.003 })); every(t, 11000, 0.4, () => fx.strain()); },
     escape(g, n, t) { sandFall(0.03, g, n); every(t, 8000, 0.4, () => fx.strain()); },
     desert(g, n, t) { wind(0.04, g, n, 0.07); every(t, 12000, 0.35, () => fx.gust()); },
-    camp(g, n, t) { wind(0.012, g, n, 0.2); t.push(setInterval(() => { if (Math.random() < 0.55) fx.crackle(3); }, 850)); },
+    camp(g, n, t) { wind(0.016, g, n, 0.25, 300); t.push(setInterval(() => { if (Math.random() < 0.4) fx.crackle(2); }, 1300)); },
     outside(g, n, t) { wind(0.045, g, n, 0.1); every(t, 9000, 0.3, () => fx.gust()); },
     epiWar(g, n, t) { wind(0.025, g, n, 0.06); every(t, 7000, 0.4, () => far('woodHeavy', 0.05, 0.5)); },
     epiKeeper(g, n, t) { every(t, 13000, 0.35, () => far('page', 0.05)); },
     epiShare(g, n, t) { wind(0.018, g, n, 0.08); every(t, 9000, 0.4, () => far('page', 0.06)); },
-    epiBurn(g, n, t) { t.push(setInterval(() => { if (Math.random() < 0.5) fx.crackle(3); }, 900)); },
+    epiBurn(g, n, t) { wind(0.014, g, n, 0.25, 300); t.push(setInterval(() => { if (Math.random() < 0.4) fx.crackle(2); }, 1300)); },
     none() {},
   };
 
@@ -9637,7 +9700,7 @@ EPI_ART.record = function () {
     `<text y="-120" text-anchor="middle" font-family="IM Fell English, serif" font-size="40" fill="${INK}">${esc(rec.title[0])}</text><text y="-70" text-anchor="middle" font-family="IM Fell English, serif" font-size="40" fill="${INK}">${esc(rec.title[1])}</text>` +
     `<path d="M-190 -20 H190" stroke="#8a7a5e" stroke-width="3"/>` +
     G.stars(YEARS[2], -200, 20, 90, INK) + G.at(G.monthBody(5), -95, 20, 90) + G.at(G.moonBody(0), 10, 20, 90) + G.at(G.sunBody(2), 115, 20, 90) +
-    `<text y="178" text-anchor="middle" font-family="IM Fell English, serif" font-size="27" fill="#4a3826">The next eclipse, and what</text><text y="212" text-anchor="middle" font-family="IM Fell English, serif" font-size="27" fill="#4a3826">one assistant did with it.</text>` +
+    `<text y="178" text-anchor="middle" font-family="IM Fell English, serif" font-size="27" fill="#4a3826">Year of the Kiln</text><text y="212" text-anchor="middle" font-family="IM Fell English, serif" font-size="27" fill="#4a3826">Summer, third month</text>` +
     `<g class="chips">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${-120 + i * 48} 258 l10 -8 l6 12z" fill="#8a7a5e"/>`).join('')}</g></g>`;
   return { far, mid: tab, near: `<circle cx="1160" cy="560" r="20" fill="#ffd27a" class="flicker"/>` };
 };
@@ -11265,7 +11328,8 @@ function skPose(c, g, s, dt, ctx) {
   if (who === 'Aang' && !talking && !walking && !calm) { s.bounce = skEase(s.bounce || 0, s.idle === 'rest' && Math.sin(s.t * 0.4 + s.ph) > 0.6 ? 1 : 0, dt, 4); TY[0] += -Math.abs(Math.sin(t * 6.2)) * 3 * s.bounce; }
   // seated people keep their arms resting exactly as drawn; standing people talk with small, relaxed gestures
   const seated = pose === 'sit' || pose === 'ride';
-  const gName = g.dataset.gest || (seated ? 'rest' : talking ? (now < (g._sayUntil || 0) + 500 ? s.gest : 'rest') : walking ? 'rest' : s.idle);
+  // arms stay exactly as drawn: no gestures (turning the drawn arms showed the hands as cut-out pieces)
+  const gName = 'rest';
   const gScale = ['wave', 'point', 'paste', 'raise'].includes(gName) ? 1 : 0.55;
   const target = SK_POSES[gName] || {};
   if (gName !== s.gName) { s.gName = gName; s.gT = 0; }
@@ -11300,7 +11364,7 @@ function skPose(c, g, s, dt, ctx) {
   // turning the hand over (palm toward us) is a flip across the forearm, sprung so it rolls rather than pops
   for (const sd of ['L', 'R']) {
     const hs = s.g['m' + sd] || (s.g['m' + sd] = { x: 1, v: 0 });
-    const want = (g.dataset.hflip || '').includes(sd) || target['m' + sd] ? -1 : 1;
+    const want = 1; // hands are never flipped over
     SX[SKI['hand' + sd]] = skSpring(hs, want, dt, 90, 19);
   }
   const shs = s.g.sh || (s.g.sh = { x: 0, v: 0 }), shv = skSpring(shs, target.sh || 0, dt, 40, 9);
@@ -11315,14 +11379,13 @@ function skPose(c, g, s, dt, ctx) {
       R[SKI.thighL] += -40 * sn * sk; R[SKI.thighR] += 40 * sn * sk;
       R[SKI.shinL] += 72 * Math.pow(Math.max(0, cs), 1.2); R[SKI.shinR] += 72 * Math.pow(Math.max(0, -cs), 1.2);
       R[SKI.footL] += -16 * Math.max(0, -sn); R[SKI.footR] += -16 * Math.max(0, sn);
-      R[SKI.uarmL] += 16 * sn; R[SKI.uarmR] += -12 * sn; R[SKI.farmL] += 34 + 12 * sn; R[SKI.farmR] += -38 + 12 * sn;
-      SY[SKI.farmL] *= 0.68; SY[SKI.farmR] *= 0.68;
+      R[SKI.uarmL] += 6 * sn; R[SKI.uarmR] += -6 * sn;
       TY[0] += -22 * Math.abs(cs) + 8; R[SKI.spine] += 9; R[SKI.head] -= 3;
     } else {
       R[SKI.thighL] += -24 * sn * sk; R[SKI.thighR] += 24 * sn * sk;
       R[SKI.shinL] += 38 * Math.pow(Math.max(0, cs), 1.4); R[SKI.shinR] += 38 * Math.pow(Math.max(0, -cs), 1.4);
       R[SKI.footL] += -12 * Math.max(0, -sn) * Math.max(0, cs); R[SKI.footR] += -12 * Math.max(0, sn) * Math.max(0, -cs);
-      R[SKI.uarmL] += 9 * sn; R[SKI.uarmR] += -9 * sn; R[SKI.farmL] += 6 + 4 * Math.max(0, -sn); R[SKI.farmR] += -6 - 4 * Math.max(0, sn);
+      R[SKI.uarmL] += 5 * sn; R[SKI.uarmR] += -5 * sn;
       TY[0] += -12 * (1 - Math.abs(sn)) + 4; R[SKI.spine] += 3.5;
     }
   }
@@ -11330,16 +11393,12 @@ function skPose(c, g, s, dt, ctx) {
   if ((pose === 'pushL' || pose === 'pushR') && !walking) {
     // pressing one palm flat against the tower beside her, the other fist clenched, feet planted wide
     const out = pose === 'pushL' ? 'L' : 'R', inn = out === 'L' ? 'R' : 'L', sg = out === 'L' ? 1 : -1;
-    R[SKI['uarm' + out]] = sg * 80; R[SKI['farm' + out]] = sg * 6; R[SKI['hand' + out]] = sg * -18;
-    R[SKI['uarm' + inn]] = -sg * 8; R[SKI['farm' + inn]] = sg * 38; R[SKI['hand' + inn]] = 0;
     R[SKI.thighL] = 9; R[SKI.thighR] = -9; R[SKI.shinL] = -6; R[SKI.shinR] = 6; TY[0] = 8;
     R[SKI.spine] += sg * 4 + Math.sin(s.t * 31) * 0.6; R[SKI.head] += -sg * 3;
   }
   if ((pose === 'holdL' || pose === 'holdR') && !walking) {
     // both palms flat on the tower wall beside her, leaning her weight into it to hold it up
     const out = pose === 'holdL' ? 'L' : 'R', inn = out === 'L' ? 'R' : 'L', sg = out === 'L' ? 1 : -1;
-    R[SKI['uarm' + out]] = sg * 96; R[SKI['farm' + out]] = sg * -6; R[SKI['hand' + out]] = sg * -22;
-    R[SKI['uarm' + inn]] = sg * 82; R[SKI['farm' + inn]] = sg * 6; R[SKI['hand' + inn]] = sg * -20;
     R[SKI.thighL] = 10; R[SKI.thighR] = -10; R[SKI.shinL] = -7; R[SKI.shinR] = 7; TY[0] = 10;
     R[SKI.spine] += sg * 11 + Math.sin(s.t * 31) * 0.6; R[SKI.head] += -sg * 6;
   }
@@ -11367,22 +11426,21 @@ function skPose(c, g, s, dt, ctx) {
   if (pose === 'lift' || pose === 'brace') {
     const tr = calm ? 0 : Math.sin(t * 31) * 1.4;
     R[SKI.thighL] = 15; R[SKI.thighR] = -15; R[SKI.shinL] = -17; R[SKI.shinR] = 17; R[SKI.footL] = 4; R[SKI.footR] = -4; TY[0] = 22 + tr;
-    R[SKI.uarmL] = 82 + tr; R[SKI.farmL] = 74; R[SKI.handL] = 16; R[SKI.uarmR] = -82 - tr; R[SKI.farmR] = -74; R[SKI.handR] = -16;
     R[SKI.head] = -4 + tr * 0.5; TX[0] = 0; R[SKI.spine] = 0; SY[SKI.spine] = 1 + 0.02 * Math.sin(t * 3.2);
   }
   // in the air: knees tucked, arms out for balance
   if (pose === 'jump') {
     s.jt = (s.jt || 0) + dt;
     R[SKI.thighL] += -30; R[SKI.thighR] += -14; R[SKI.shinL] += 46; R[SKI.shinR] += 34; R[SKI.footL] += 10; R[SKI.footR] += 8;
-    R[SKI.uarmL] += 34; R[SKI.farmL] += 30; R[SKI.uarmR] += -34; R[SKI.farmR] += -36; R[SKI.spine] += 4; R[SKI.head] += -3;
+    R[SKI.spine] += 4; R[SKI.head] += -3;
   } else s.jt = 0;
   // reactions to the guardian and to solved puzzles
   const flinch = !calm && (Game.shake || 0) > 6 && pose !== 'lift';
   s.fl = skEase(s.fl || 0, flinch ? 1 : 0, dt, flinch ? 14 : 3);
   const cheer = !calm && now < (SK.cheerUntil || 0) && pose !== 'lift' && !walking;
   s.ch = skEase(s.ch || 0, cheer ? 1 : 0, dt, cheer ? 10 : 4);
-  if (s.fl > 0.01) { const f = s.fl; TY[0] += 10 * f; R[SKI.spine] += -6 * f; R[SKI.thighL] += 5 * f; R[SKI.thighR] += -5 * f; R[SKI.shinL] += -7 * f; R[SKI.shinR] += 7 * f; R[SKI.farmL] += 50 * f; R[SKI.uarmL] += 16 * f; R[SKI.farmR] += -50 * f; R[SKI.uarmR] += -16 * f; }
-  if (s.ch > 0.01) { const f = s.ch, pump = Math.sin(s.t * 13) * 6; TY[0] += -12 * f * Math.abs(Math.sin(s.t * 6.5)); R[SKI.uarmR] += (-20 - R[SKI.uarmR]) * f; R[SKI.farmR] += (-128 + pump - R[SKI.farmR]) * f; }
+  if (s.fl > 0.01) { const f = s.fl; TY[0] += 10 * f; R[SKI.spine] += -6 * f; R[SKI.thighL] += 5 * f; R[SKI.thighR] += -5 * f; R[SKI.shinL] += -7 * f; R[SKI.shinR] += 7 * f; }
+  if (s.ch > 0.01) { const f = s.ch, pump = Math.sin(s.t * 13) * 6; TY[0] += -12 * f * Math.abs(Math.sin(s.t * 6.5)); }
   // the feeling shows in the whole body: slumped when sad, pulled back when scared, leaning in when angry
   const feel = g.dataset.expr || s.expr;
   const BODY = { sad: [2.5, 7, 0, 0.6], worried: [-1, 3, 0.5, 0.25], scared: [-4.5, -3, 1, -0.1], angry: [4, 4, 0.35, 0.1], surprised: [-4, -5, 0.8, -0.3], excited: [2, -3, 0.3, -0.2], thinking: [0, -2, 0, -0.35], happy: [0.5, -1, 0, 0], smug: [-1.5, -2, 0, 0], calm: [0, 1, 0, 0] };
@@ -14099,8 +14157,7 @@ EPI_ART.family = function () {
     const label = (x, y, t) => `<g transform="translate(${x} ${y})"><rect x="-150" y="-26" width="300" height="44" rx="6" fill="rgba(14,9,5,.78)" stroke="#d9a85a" stroke-width="2"/><text y="5" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="24" fill="#f3e6c6" letter-spacing="2">${esc(t)}</text></g>`;
     g.mid += flag(190, 380, '#3d7a3a') + flag(1420, 370, '#a8281a');
     // soldiers on watch along both cliff tops, torches ready
-    for (let i = 0; i < 5; i++) g.mid += `<g transform="translate(${60 + i * 46} ${528 - i * 4})" fill="#120c08"><circle cy="-34" r="8"/><path d="M-9 0 L-7 -26 Q0 -30 7 -26 L9 0Z"/><path d="M10 -20 L16 -48" stroke="#120c08" stroke-width="3"/><circle cx="16" cy="-52" r="5" fill="#ffb04a" class="flicker"/></g>`;
-    for (let i = 0; i < 5; i++) g.mid += `<g transform="translate(${1330 + i * 50} ${528 + (i % 2) * 6})" fill="#120c08"><circle cy="-34" r="8"/><path d="M-9 0 L-7 -26 Q0 -30 7 -26 L9 0Z"/><path d="M-10 -20 L-16 -48" stroke="#120c08" stroke-width="3"/><circle cx="-16" cy="-52" r="5" fill="#ffb04a" class="flicker"/></g>`;
+    // (the torch-bearers that stood here are gone: the uniformed garrisons stand on the cliff tops instead)
     g.mid += label(260, 640, 'Earth Kingdom') + label(1360, 650, 'Fire Nation');
     return g;
   };
@@ -16771,7 +16828,8 @@ function recordPng(svg) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   });
 }
-// the record is saved with an ordinary download link
+// in the published page, files are offered through the artifact's downloads capability; opened as a plain file,
+// an ordinary download link works
 let recordDl = null;
 function recordDownloads() {
   if (!recordDl) {
@@ -17612,6 +17670,320 @@ let labelHold = null;
 @keyframes rotHint { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }`;
   document.head.appendChild(st);
 }
+'use strict';
+// ---------------------------------------------------------------------------
+// The betrayal, restaged: Sokka stands in the doorway, Wan Shi Tong rises out of the dark behind him,
+// and his talons slide out as he speaks. Still only a shape: no face and no eyes.
+STAGING.planet = { from: 'l', light: 'none', cast: [{ w: 'Sokka', x: 132, b: 800 }, { w: 'Katara', x: 1566, b: 800, f: 1 }, { w: 'Momo', x: 100, b: 392 }] };
+
+SK_SLOTS.planet = [[132, 800, 0], [1566, 800, 1]];
+// in the planetarium Sokka keeps his place in the doorway; whoever else speaks steps in on the right
+{
+  const _ens = skEnsureSpeaker;
+  skEnsureSpeaker = function (ln) {
+    const [who, text, ex = {}] = ln;
+    if (Game.sceneId !== 'planet' || !who || !SK_KEY[who] || who === 'Momo' || who === 'Appa' || !text || !Game.started) return _ens(ln);
+    if ($(`#L-near .actor[data-who="${who}"]:not(.leaving)`)) return;
+    let lid = null; try { lid = lineId(who, text); } catch (e) {}
+    if (SK_OFFSTAGE.has(lid) || /calling|far below|letter/i.test(ex.dir || '')) return;
+    const [x, b, f] = SK_SLOTS.planet[who === 'Sokka' ? 0 : 1];
+    $$('#L-near .actor:not(.leaving)').filter((g) => SK_KEY[g.dataset.who] && !['Momo', 'Appa'].includes(g.dataset.who) && Math.abs(skState(g).x0 - x) < 60).forEach(skStepOut);
+    const lay = $('#L-near');
+    lay.insertAdjacentHTML('afterbegin', actorSvg({ w: who, x, b, f }, 0, 'none'));
+    const g = lay.firstElementChild, from = x < 800 ? -150 : 1750, tn = g.querySelector('.turn');
+    if (FAST || REDUCED) return;
+    if (tn) tn.classList.toggle('flip', from > x);
+    g._spd = 0.4; g.classList.add('walking');
+    g.animate([{ translate: `${from - x}px 0` }, { translate: '0 0' }], { duration: Math.abs(from - x) / 0.42, easing: 'cubic-bezier(.2,.5,.4,1)' })
+      .finished.then(() => { g.classList.remove('walking'); if (tn) tn.classList.toggle('flip', !!f); try { skFreeHits(); } catch (e) {} }).catch(() => {});
+  };
+}
+
+// one curved talon, hooked at the tip
+const TALON = 'M0 0 C14 -4 34 10 38 46 C40 58 36 70 30 78 C30 60 24 40 14 26 C10 20 4 14 -2 10 Z';
+function owlFoot(side) {
+  // three talons fanned forward from a dark, feathered foot
+  const t = [[-26, 18], [0, 0], [26, -16]].map(([dx, rot], i) =>
+    `<g transform="translate(${dx * side} 0) rotate(${rot * side}) scale(${side} 1)"><path class="talon" d="${TALON}" style="--d:${i * 70}ms"/></g>`).join('');
+  return `<g class="owlFoot" transform="translate(${side * 92} -34)"><ellipse cx="0" cy="-6" rx="46" ry="30" fill="#0b0605"/>${t}</g>`;
+}
+{
+  const _loom = owlLoomSvg;
+  owlLoomSvg = function () { return _loom() + `<g class="owlTalons">${owlFoot(-1)}${owlFoot(1)}</g>`; };
+}
+// he rises directly behind Sokka, out of the doorway
+owlBehindSokka = function () {
+  const layer = foxLayer(); if (!layer) return null;
+  const s = castMember('Sokka');
+  const x = s ? actorX(s) + 30 : 160;
+  OWL_AT = [x, 300];
+  const g = document.createElementNS(SVGNS, 'g');
+  g.setAttribute('transform', `translate(${x} 800) scale(.95)`);
+  g.innerHTML = `<g class="owlLoom">${owlLoomSvg()}</g>`;
+  layer.appendChild(g);
+  g.firstElementChild.animate([{ transform: 'translate(0px, 160px)', opacity: 0 }, { transform: 'translate(0px, 40px)', opacity: 0.75, offset: 0.6 }, { transform: 'translate(0px, 0px)', opacity: 0.96 }],
+    { duration: REDUCED ? 300 : 3200 * Math.max(TS, 0.25), easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'forwards' });
+  Sound.rustle();
+  return g;
+};
+// the claws come out
+function owlClawsOut() {
+  const g = $('#foxL .owlTalons') || $('.owlTalons');
+  if (!g || g.classList.contains('out')) return;
+  g.classList.add('out');
+  Sound.scrape && Sound.scrape();
+}
+{
+  const st = document.createElement('style');
+  st.textContent = `
+.owlTalons .talon { fill: #e4d8bc; stroke: #2a1c12; stroke-width: 3; transform-box: fill-box; transform-origin: 0% 10%; transform: scale(.08); opacity: 0;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1.15) var(--d), opacity .2s linear var(--d); }
+.owlTalons.out .talon { transform: scale(1); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .owlTalons .talon { transition: none; } }`;
+  document.head.appendChild(st);
+}
+// his first words: the talons slide out
+{
+  const _b = betrayal;
+  betrayal = async function () {
+    const _say = say;
+    say = function (lines, opts) {
+      if (Array.isArray(lines)) lines = lines.map((l) => {
+        if (l && l[0] === '' && /a huge dark shape rises out of the shadows/.test(l[1])) return ['', 'Behind Sokka, a huge dark shape rises out of the doorway, taller than anyone in the room.', l[2]];
+        if (l && l[0] === 'WAN SHI TONG' && /So predictable|so predictable/.test(l[1])) return [l[0], l[1], Object.assign({}, l[2], { run: () => { owlClawsOut(); if (l[2] && l[2].run) l[2].run(); } })];
+        return l;
+      });
+      return _say.call(this, lines, opts);
+    };
+    try { return await _b.apply(this, arguments); } finally { say = _say; }
+  };
+}
+'use strict';
+// ---------------------------------------------------------------------------
+// Story fixes: you are the one who burns or returns the page (not Aang), giving the page to Sokka has a
+// real cost, and the record tablet says plainly what it is.
+
+// the burn ending: you burned it, and the others react to you
+ENDINGS.burn.lines = [
+  ['', 'You drop the page into the fire. It curls, blackens and falls apart until nothing is left but ash.'],
+  ['Sokka', 'Hey! What did you do that for?', { tone: 'angry' }],
+  ['Sokka', 'It doesn\'t matter. I read that page so many times that I know it by heart: the Year of the Kiln, the third month of summer, when the sun is at its height.', { tone: 'quiet' }],
+  ['Sokka', 'I\'m sorry, but I\'m still going to take the date to the Earth King.', { tone: 'quiet' }],
+  ['Toph', 'Burning the page doesn\'t change much. Sokka still remembers the date, and so do the rest of us.'],
+  ['Aang', 'I understand why you did it. I just don\'t think it\'s going to stop him.', { tone: 'sad' }],
+  ['', 'Momo creeps over to the fire, sniffs at the ashes and sneezes, then climbs into Aang\'s lap and curls up there.'],
+];
+// the return ending: Aang stands by what you did
+ENDINGS.keeper.lines = ENDINGS.keeper.lines.map((l) => (l[0] === 'Aang' && /giving the page back is the only way/.test(l[1])
+  ? ['Aang', 'I promised Wan Shi Tong we wouldn\'t use his library to hurt anyone. Returning the page keeps that promise.', l[2]] : l));
+
+// giving the page to Sokka: the invasion fails, people are captured, and the library closes for good
+{
+  const failed = 'The Fire Nation had known the date all along. The invasion was turned back, and many of the soldiers who followed Sokka\'s plan were captured.';
+  for (const id of ['war', 'burn']) {
+    const e = ENDINGS[id];
+    if (Array.isArray(e.epi)) e.epi = e.epi.map((s) => (s.line && /^The Fire Nation had known the date all along/.test(s.line[1]) ? { ...s, line: [s.line[0], failed, s.line[2]] } : s));
+  }
+  ENDINGS.war.text = 'The page left the library as a weapon, exactly as Wan Shi Tong feared. The invasion failed, and the people who followed Sokka\'s plan paid for it.';
+  RECORD.war.wst = 'Once again, knowledge from my library has been carried off to fight a war. From now on, my library is closed to every human.';
+  FATES.war['WAN SHI TONG'] = 'Sank his library deeper and closed it to every human, certain he had been right about them all along.';
+}
+
+// "That night" showed twice: the black scene fade covered it, then it reappeared over the camp before vanishing.
+// Now it stays on top of the fade through the scene change, then fades out once over the camp.
+turnThePage = function () {
+  return new Promise((res) => {
+    const el = document.createElement('div'); el.id = 'nightFall';
+    el.innerHTML = `<span>That night</span>`;
+    $('#stage').appendChild(el);
+    const hold = (REDUCED ? 600 : 2600) * Math.max(TS, 0.1);
+    setTimeout(() => {
+      res();
+      // the camp is drawn behind the card about 1 s later; the card is gone before the first camp caption
+      setTimeout(() => {
+        el.style.animation = 'none'; el.style.opacity = '1';
+        const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, easing: 'ease', fill: 'forwards' });
+        a.onfinish = () => el.remove();
+      }, 1200);
+    }, hold);
+  });
+};
+
+// the ending guide matches the new cost of giving the page to Sokka
+ENDING_GUIDE.forEach((g) => { if (g.id === 'war') g.what = 'The date becomes a mark on a war map. The Fire Nation already knows and is waiting: the invasion fails, many of Sokka\'s soldiers are captured, and Wan Shi Tong closes his library to every human.'; });
+'use strict';
+// ---------------------------------------------------------------------------
+// Puzzle 2 look-alike, and a harder escape: shorter hunt clocks that keep running while the notebook is open, and the stairways (E2)
+// and sun doors (E3) change places after you are caught, so you have to think again instead of
+// remembering the spot.
+
+Object.assign(ESC_TIME, { e1: 18, e2: 24, e3: 22, e4: 21 });
+
+startEscTimer = function (id) {
+  clearEscTimer();
+  if (FAST || !ESC_TIME[id]) return;
+  const el = document.createElement('div'); el.id = 'huntClock';
+  el.innerHTML = `<svg viewBox="0 0 100 100" width="92" height="92"><circle cx="50" cy="50" r="42" fill="rgba(14,9,5,.85)" stroke="#3a2616" stroke-width="6"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="#e0a040" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 50 50)"/><text class="hc-n" x="50" y="58" text-anchor="middle">${ESC_TIME[id]}</text></svg><span>He is circling</span>`;
+  $('#stage').appendChild(el);
+  const total = ESC_TIME[id] * 1000;
+  let left = total, last = performance.now();
+  const num = $('.hc-n', el);
+  escTimer = {
+    el, add(ms) { left = Math.min(total, left + ms); },
+    iv: setInterval(async () => {
+      const now = performance.now(), dt = now - last; last = now;
+      // the clock only stops for story moments and the menu; reading the notebook costs time
+      if (Game.busy || !$('#closeup').hidden || !$('#menu').hidden || Cap.running || document.hidden) { el.classList.add('paused'); return; }
+      el.classList.remove('paused');
+      left -= dt;
+      const f = Math.max(0, left / total);
+      $('.arc', el).setAttribute('stroke-dasharray', `${(f * 100).toFixed(1)} 100`);
+      num.textContent = Math.max(0, Math.ceil(left / 1000));
+      el.classList.toggle('late', f < 0.3);
+      if (f < 0.3 && Math.random() < 0.08) Sound.flap(1);
+      if (left <= 0) {
+        clearEscTimer();
+        closeNotebook();
+        await caught([['', 'Too slow. A shadow drops out of the dark, and you scramble back the way you came.'], ['', 'The sand is higher now. Try again.']]);
+        if (Game.sceneId === id) startEscTimer(id);
+      }
+    }, 120),
+  };
+  if (id === 'e1' && !flag('hunt-tip')) {
+    setFlag('hunt-tip');
+    setTimeout(() => tutorial('<b>He is hunting you.</b> Pick the right way out before the ring runs out. The ring keeps going while your notebook is open. If he catches you, the sand rises and you try again.' + (hasItem('dates') ? ' <b>Running low?</b> Use your dried dates to buy time.' : ''), 11000), 1200);
+  }
+};
+
+// --- the stairways and doors change places after you are caught ------------------------------------------
+const ESC_SLOTS = [330, 800, 1270], SLOT_NAME = ['Left', 'Middle', 'Right'];
+const escPerm = (id) => ((Game.S.escPerm && Game.S.escPerm[id]) || [0, 1, 2]);
+function reshuffle(id) {
+  const cur = escPerm(id).join();
+  let p;
+  do { p = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } } while (p.join() === cur);
+  Game.S.escPerm = { ...(Game.S.escPerm || {}), [id]: p }; save();
+}
+// which slot each option stands in: perm[option] = slot
+const slotOf = (id, opt) => escPerm(id)[opt];
+
+// E2: options a (10, climbs), b (8), c (9); originally left, middle, right
+{
+  const E = SCENES.e2, draw = E.draw, hs = E.hotspots;
+  const TALLY = [10, 8, 9], SEED = [601, 611, 621];
+  E.draw = function () {
+    const L = draw.call(this);
+    const orig = stairway(330, 10, 601) + stairway(800, 8, 611) + stairway(1270, 9, 621);
+    const now = [0, 1, 2].map((o) => stairway(ESC_SLOTS[slotOf('e2', o)], TALLY[o], SEED[slotOf('e2', o)])).join('');
+    if (L.mid.includes(orig)) L.mid = L.mid.replace(orig, now);
+    return L;
+  };
+  E.hotspots = function () {
+    return hs.call(this).map((h) => {
+      const o = ['a', 'b', 'c'].indexOf(h.id);
+      if (o < 0 || !h.shape || !h.shape.rect) return h;
+      const k = slotOf('e2', o), r = h.shape.rect;
+      return { ...h, label: `${SLOT_NAME[k]} stairway`, shape: { rect: [ESC_SLOTS[k] - 130, r[1], r[2], r[3]] } };
+    });
+  };
+}
+// E3: options setting (sun 4), night (sun 6), height (sun 2, climbs); originally left, middle, right
+{
+  const E = SCENES.e3, draw = E.draw, hs = E.hotspots;
+  E.draw = function () {
+    const L = draw.call(this);
+    const perm = escPerm('e3');
+    if (perm.join() === '0,1,2') return L;
+    // redraw the three sun carvings over the doors in their new places (the arches themselves look alike)
+    const SUN = [4, 6, 2];
+    let cover = '';
+    [0, 1, 2].forEach((o) => {
+      const x = ESC_SLOTS[slotOf('e3', o)];
+      cover += `<rect x="${x - 90}" y="166" width="180" height="96" fill="${C.sandHi}" stroke="${INK}" stroke-width="3"/>` + G.at(G.sunBody(SUN[o], '#5c432c', '#b8893a'), x - 50, 168, 100);
+    });
+    L.mid += cover;
+    return L;
+  };
+  E.hotspots = function () {
+    return hs.call(this).map((h) => {
+      const o = ['setting', 'night', 'height'].indexOf(h.id);
+      if (o < 0 || !h.shape || !h.shape.rect) return h;
+      const k = slotOf('e3', o), r = h.shape.rect;
+      return { ...h, label: `${SLOT_NAME[k]} door`, shape: { rect: [ESC_SLOTS[k] - 140, r[1], r[2], r[3]] } };
+    });
+  };
+}
+// after being caught in E2 or E3: you lose your way, and the openings ahead stand in a different order
+{
+  const _caught = caught;
+  caught = async function (lines) {
+    const id = Game.sceneId;
+    await _caught(lines);
+    if (!['e2', 'e3'].includes(id) || Game.sceneId !== id || FAST) return;
+    reshuffle(id);
+    setBusy(1);
+    $('#fade').classList.add('on'); Sound.sandBurst && Sound.sandBurst();
+    await wait(500);
+    renderScene(id);
+    await wait(150);
+    $('#fade').classList.remove('on');
+    await wait(400);
+    await say([['', id === 'e2' ? 'You lose your way in the dark. The stairways ahead stand in a different order now.' : 'You lose your way in the dark. The doors ahead stand in a different order now.']]);
+    setBusy(-1);
+  };
+}
+// hints no longer give a position
+{
+  const _hf2 = hintFor;
+  hintFor = function () {
+    const h = _hf2();
+    if (h && h.key === 'e2') return { ...h, answer: 'Take the stairway whose end-cap reads 10, one level above ours.' };
+    if (h && h.key === 'e3') return { ...h, answer: 'Take the door of the highest sun.' };
+    return h;
+  };
+}
+
+// --- Puzzle 2 (the star machine): a look-alike date -------------------------------------------------------
+// Tablet 7's season sign is chipped, so it could be autumn or winter. Set to autumn, everything else right,
+// the dome now shows a real record that looks almost right: a partial eclipse. Only the season is wrong, and
+// only the fragment's "winter's first frost" settles it.
+{
+  const _pl = pullLever;
+  pullLever = async function () {
+    const o = Game.S.orrery;
+    if (leverBusy || flag('lockdown') || flag('eclipse') || !o || `${o.year}-${o.month}-${o.moon}-${o.hour}` !== '0-6-0-2') return _pl.apply(this, arguments);
+    leverBusy = true;
+    await machineChain();
+    leverBusy = false;
+    Game.S.tries.p2++; save();
+    return partialSky();
+  };
+}
+async function partialSky() {
+  setBusy(1);
+  $('#scene').classList.add('spinning');
+  Sound.gear(); setTimeout(() => Sound.gear(), 400 * TS);
+  await say([['', 'The rings lock with a heavy clunk, and the dome above begins to change.']]);
+  const moon = $('#domeMoon'), d = $('#darkness');
+  const dur = 2200;
+  const anims = [];
+  if (moon) anims.push(moon.animate([{ transform: 'translateX(-260px)', opacity: 1 }, { transform: 'translateX(-62px)', opacity: 1 }], { duration: dur * Math.max(TS, 0.2), easing: 'cubic-bezier(.3,0,.5,1)', fill: 'forwards' }));
+  if (d) { d.style.background = 'radial-gradient(ellipse 15% 22% at 50% 15%, rgba(4,3,10,.1) 0, rgba(4,3,10,.45) 55%, #04030a 100%)'; d.style.transition = `opacity ${dur / 1000 * Math.max(TS, 0.2)}s ease-in`; d.style.opacity = 0.35; }
+  await wait(dur + 600);
+  await say([
+    ['', 'On the dome, the moon slides in front of the sun and stops with only a bite taken out of it. The sky dims a little, but it never goes dark.'],
+    ['Zei', 'That is a real record: a partial eclipse. But the moon never covered the whole sun.'],
+    ['Katara', 'So we\'re close, but something about this date is still wrong.'],
+  ]);
+  if (moon) anims.push(moon.animate([{ transform: 'translateX(-62px)', opacity: 1 }, { transform: 'translateX(260px)', opacity: 0 }], { duration: 2000 * Math.max(TS, 0.2), easing: 'ease-in', fill: 'forwards' }));
+  if (d) { d.style.transition = `opacity ${1.2 * Math.max(TS, 0.2)}s ease-out`; d.style.opacity = 0; }
+  await wait(2100);
+  anims.forEach((a) => a.cancel());
+  $('#scene').classList.remove('spinning');
+  setBusy(-1);
+}
+// the Questions page no longer says where the season answer is
+if (CASE.p2 && CASE.p2.parts && CASE.p2.parts[1]) CASE.p2.parts[1].where = 'Something you found earlier says what time of year it was.';
 // ---------------------------------------------------------------------------
 // Boot: start screen, resume, and a small hook for automated play-testing.
 
